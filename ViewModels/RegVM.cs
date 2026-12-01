@@ -30,5 +30,13 @@ namespace RC.ViewModels
         [Compare("Password", ErrorMessage = "كلمتا المرور غير متطابقتين")]
         [Display(Name = "تأكيد كلمة المرور")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        // الحقول الجديدة
+        [Display(Name = "نوع الحساب")]
+        public string AccountType { get; set; } = "Personal";
+
+        [StringLength(13, MinimumLength = 13, ErrorMessage = "رقم الشركة يجب أن يكون 13 رقماً بالضبط")]
+        [Display(Name = "رقم الشركة/المجموعة (13 رقم)")]
+        public string? CompanyId { get; set; }
     }
 }

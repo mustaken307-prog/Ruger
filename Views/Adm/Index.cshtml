@@ -1,68 +1,212 @@
 ﻿@model IEnumerable<RC.Models.AppUser>
 @{
     ViewData["Title"] = "لوحة الأدمن";
+    var allCars = ViewBag.AllCars as List<RC.Models.Car>;
 }
 
+<style>
+    /* تأثير تموج الماء (Ripple) */
+    .ripple-btn {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+
+        .ripple-btn:after {
+            content: "";
+            background: rgba(255, 255, 255, 0.4);
+            display: block;
+            position: absolute;
+            border-radius: 50%;
+            padding-top: 240%;
+            padding-left: 240%;
+            margin-left: -120%;
+            margin-top: -120%;
+            opacity: 0;
+            transition: all 1s;
+        }
+
+        .ripple-btn:active:after {
+            padding: 0;
+            margin: 0;
+            opacity: 1;
+            transition: 0s;
+        }
+
+    /* تأثير الاهتزاز للحذف */
+    @@keyframes shake {
+        0% {
+            transform: translate(1px, 1px) rotate(0deg);
+        }
+
+        10% {
+            transform: translate(-1px, -2px) rotate(-1deg);
+        }
+
+        20% {
+            transform: translate(-3px, 0px) rotate(1deg);
+        }
+
+        30% {
+            transform: translate(3px, 2px) rotate(0deg);
+        }
+
+        40% {
+            transform: translate(1px, -1px) rotate(1deg);
+        }
+
+        50% {
+            transform: translate(-1px, 2px) rotate(-1deg);
+        }
+
+        60% {
+            transform: translate(-3px, 1px) rotate(0deg);
+        }
+
+        70% {
+            transform: translate(3px, 1px) rotate(-1deg);
+        }
+
+        80% {
+            transform: translate(-1px, -1px) rotate(1deg);
+        }
+
+        90% {
+            transform: translate(1px, 2px) rotate(0deg);
+        }
+
+        100% {
+            transform: translate(1px, -2px) rotate(-1deg);
+        }
+    }
+
+    .shake-hover:hover {
+        animation: shake 0.5s;
+    }
+</style>
+
 <div class="max-w-7xl mx-auto px-6 py-12">
-    <div class="flex items-center gap-4 mb-8">
-        <div class="bg-purple-900/50 p-4 rounded-xl border border-purple-500/30">
+    <div class="flex items-center gap-4 mb-10">
+        <div class="bg-purple-900/50 p-4 rounded-xl border border-purple-500/30 shadow-[0_0_20px_rgba(139,92,246,0.4)]">
             <i data-lucide="shield-check" class="w-8 h-8 text-purple-400"></i>
         </div>
         <div>
-            <h1 class="text-3xl font-bold text-white">لوحة التحكم (الأدمن)</h1>
-            <p class="text-slate-400">إدارة المشتركين ومساحاتهم</p>
+            <h1 class="text-4xl font-tech font-bold text-white">غرفة العمليات (الأدمن)</h1>
+            <p class="text-slate-400">تحكم كامل في المشتركين وسياراتهم</p>
         </div>
     </div>
 
-    <div class="glass rounded-2xl overflow-hidden border border-slate-700">
-        <div class="overflow-x-auto">
-            <table class="w-full text-right">
-                <thead class="bg-slate-900/80 border-b border-slate-700 text-slate-300">
-                    <tr>
-                        <th class="p-4 font-semibold">الاسم</th>
-                        <th class="p-4 font-semibold">البريد الإلكتروني</th>
-                        <th class="p-4 font-semibold">رقم الهاتف</th>
-                        <th class="p-4 font-semibold">الحد الأقصى للسيارات</th>
-                        <th class="p-4 font-semibold">إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800">
-                    @foreach (var user in Model)
-                    {
-                        <tr class="hover:bg-slate-800/50 transition-colors">
-                            <td class="p-4 text-white">@user.FullName</td>
-                            <td class="p-4 text-slate-400">@user.Email</td>
-                            <td class="p-4 text-slate-400">@user.PhoneNumber</td>
-                            <td class="p-4">
-                                <!-- نموذج تعديل الحصة -->
-                                <form asp-action="UpdateQuota" method="post" class="flex items-center gap-2">
-                                    <input type="hidden" name="id" value="@user.Id" />
-                                    <input type="number" name="quota" value="@user.CarQuota" min="0" max="10"
-                                           class="w-16 bg-slate-900 border border-slate-600 text-white rounded px-2 py-1 text-center" />
-                                    <button type="submit" class="text-blue-400 hover:text-blue-300" title="تحديث">
-                                        <i data-lucide="save" class="w-5 h-5"></i>
-                                    </button>
-                                </form>
-                            </td>
-                            <td class="p-4">
-                                <!-- نموذج الحذف -->
-                                <form asp-action="DeleteUser" method="post" onsubmit="return confirm('هل أنت متأكد من حذف هذا المشترك وكل سياراته؟');">
-                                    <input type="hidden" name="id" value="@user.Id" />
-                                    <button type="submit" class="text-red-400 hover:text-red-300 flex items-center gap-1">
-                                        <i data-lucide="trash-2" class="w-5 h-5"></i> حذف
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-        @if (!Model.Any())
-        {
-            <div class="p-10 text-center text-slate-400">
-                لا يوجد مشتركين حالياً.
+    @foreach (var user in Model)
+    {
+        var userCars = allCars?.Where(c => c.OwnerId == user.Id).ToList() ?? new List<RC.Models.Car>();
+
+        <div class="glass mb-8 rounded-2xl border border-slate-700 overflow-hidden">
+            <!-- بيانات العميل -->
+            <div class="bg-slate-900/80 p-6 border-b border-slate-700">
+                <form asp-action="UpdateUser" method="post" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <input type="hidden" name="id" value="@user.Id" />
+                    <div>
+                        <label class="text-xs text-slate-400">الاسم</label>
+                        <div class="text-white font-bold">@user.FullName</div>
+                        <div class="text-xs text-blue-400">@user.Email</div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400">رقم الهاتف</label>
+                        <input type="text" name="phone" value="@user.PhoneNumber" maxlength="10" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-white focus:border-purple-500 outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400">نوع الحساب / الرقم التجاري</label>
+                        <select name="accountType" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-white mb-1 outline-none">
+                            <option value="Personal" selected="@(user.AccountType == "Personal")">شخصي</option>
+                            <option value="Commercial" selected="@(user.AccountType == "Commercial")">تجاري</option>
+                        </select>
+                        <input type="text" name="companyId" value="@user.CompanyId" maxlength="13" placeholder="الرقم التجاري (13)" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-white focus:border-purple-500 outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400">الحد الأقصى للسيارات</label>
+                        <input type="number" name="quota" value="@user.CarQuota" min="0" max="10" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-white font-bold text-center focus:border-purple-500 outline-none" />
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="ripple-btn flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-5 h-5"></i> حفظ
+                        </button>
+                        <!-- زر الحذف يستدعي دالة JS لتجنب تداخل النماذج -->
+                        <button type="button" onclick="confirmDeleteUser('@user.Id')" class="shake-hover bg-red-600/20 text-red-400 border border-red-600/50 hover:bg-red-600/40 p-2 rounded-lg transition-all h-full">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </form>
+                @if (user.WarningDeadline.HasValue && user.WarningDeadline > DateTime.UtcNow)
+                {
+                    <div class="mt-4 text-red-400 text-sm font-bold bg-red-900/30 p-2 rounded border border-red-500/50 flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 animate-pulse"></i>
+                        تحذير نشط: العميل لديه حتى @user.WarningDeadline.Value.ToLocalTime().ToString("HH:mm") لتقليص السيارات وإلا سيتم حذفها.
+                    </div>
+                }
             </div>
-        }
-    </div>
+
+            <!-- سيارات العميل -->
+            <div class="p-6">
+                <h3 class="text-white font-bold mb-4 flex items-center gap-2"><i data-lucide="car" class="w-5 h-5 text-purple-400"></i> سيارات العميل (@userCars.Count)</h3>
+                @if (userCars.Any())
+                {
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach (var car in userCars)
+                        {
+                            <div class="bg-slate-800/50 rounded-xl overflow-hidden border border-slate-700 group relative">
+                                <img src="@car.ImageUrl" class="w-full h-32 object-cover" alt="@car.ModelName">
+                                <form asp-action="UpdateCar" method="post" class="p-4 space-y-3">
+                                    <input type="hidden" name="id" value="@car.Id" />
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <input type="text" name="brand" value="@car.Brand" placeholder="الماركة" class="w-full bg-slate-900 border border-slate-600 rounded p-1 text-white text-sm" />
+                                        <input type="text" name="modelName" value="@car.ModelName" placeholder="الموديل" class="w-full bg-slate-900 border border-slate-600 rounded p-1 text-white text-sm" />
+                                    </div>
+                                    <input type="number" name="price" value="@car.Price" placeholder="السعر" class="w-full bg-slate-900 border border-slate-600 rounded p-1 text-purple-400 font-bold text-sm" />
+                                    <textarea name="description" rows="2" class="w-full bg-slate-900 border border-slate-600 rounded p-1 text-slate-300 text-xs">@car.Description</textarea>
+
+                                    <div class="flex gap-2">
+                                        <button type="submit" class="ripple-btn flex-1 bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold py-1 rounded transition-all">تحديث</button>
+                                        <button type="button" onclick="confirmDeleteCar('@car.Id')" class="shake-hover bg-red-900/50 text-red-400 px-3 rounded hover:bg-red-800/70 transition-all"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                    </div>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+
+                    <p class="text-slate-500 text-sm">لا توجد سيارات لهذا العميل.</p>
+                }
+            </div>
+        </div>
+    }
 </div>
+
+<!-- نماذج مخفية للحذف -->
+<form id="deleteUserForm" asp-action="DeleteUser" method="post" style="display:none;">
+    <input type="hidden" name="id" id="deleteUserId" />
+</form>
+<form id="deleteCarForm" asp-action="DeleteCar" method="post" style="display:none;">
+    <input type="hidden" name="id" id="deleteCarId" />
+</form>
+
+@section Scripts {
+    <script>
+        lucide.createIcons();
+
+        function confirmDeleteUser(id) {
+            if (confirm('هل أنت متأكد من حذف هذا العميل وكل سياراته نهائياً؟')) {
+                document.getElementById('deleteUserId').value = id;
+                document.getElementById('deleteUserForm').submit();
+            }
+        }
+
+        function confirmDeleteCar(id) {
+            if (confirm('هل أنت متأكد من حذف هذه السيارة نهائياً؟')) {
+                document.getElementById('deleteCarId').value = id;
+                document.getElementById('deleteCarForm').submit();
+            }
+        }
+    </script>
+}

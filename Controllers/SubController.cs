@@ -19,7 +19,6 @@ namespace RC.Controllers
             _img = img;
         }
 
-        // 1) عرض سيارات المشترك
         public async Task<IActionResult> Index()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -27,17 +26,19 @@ namespace RC.Controllers
             var user = await _db.GetUserById(userId!);
 
             ViewBag.Quota = user?.CarQuota ?? 4;
+
+            // تمرير التحذير لواجهة المشترك
+            if (user != null && user.WarningDeadline.HasValue && user.WarningDeadline > DateTime.UtcNow)
+            {
+                ViewBag.Warning = true;
+                ViewBag.Deadline = user.WarningDeadline.Value.ToLocalTime().ToString("HH:mm");
+            }
             return View(cars);
         }
 
-        // 2) صفحة إضافة سيارة (GET)
         [HttpGet]
-        public IActionResult Add()
-        {
-            return View();
-        }
+        public IActionResult Add() => View();
 
-        // 3) حفظ السيارة الجديدة (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(CarVM model)
@@ -49,7 +50,6 @@ namespace RC.Controllers
 
             if (model.ImageFile != null)
             {
-                // رفع الصورة باستخدام خدمة ImgBB
                 var uploadedUrl = await _img.Upload(model.ImageFile);
 
                 if (!string.IsNullOrEmpty(uploadedUrl))
@@ -86,13 +86,11 @@ namespace RC.Controllers
             }
             catch (Exception ex)
             {
-                // إذا فشل الحفظ في الداتابيس (مثلاً وصل للحد الأقصى)
                 ModelState.AddModelError("", ex.Message);
                 return View(model);
             }
         }
 
-        // 4) حذف سيارة (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
@@ -100,7 +98,6 @@ namespace RC.Controllers
             var car = await _db.GetCar(id);
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // التأكد من أن السيارة موجودة وأنها تخص هذا المستخدم
             if (car != null && car.OwnerId == userId)
             {
                 await _db.DelCar(id);

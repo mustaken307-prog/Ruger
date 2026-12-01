@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using RC.Models;
 using RC.Services;
-using RC.ViewModels; // تأكد من استدعاء مجلد الفيو موديل
-using System.Net;
+using RC.ViewModels;
 using System.Security.Claims;
 
 namespace RC.Controllers
@@ -20,14 +19,10 @@ namespace RC.Controllers
             _pwd = pwd;
         }
 
-        // 1) تسجيل الدخول
         [HttpGet]
         public IActionResult Login()
         {
-            if (User.Identity!.IsAuthenticated)
-            {
-                return RedirectToAction("Index", "Hom");
-            }
+            if (User.Identity!.IsAuthenticated) return RedirectToAction("Index", "Hom");
             return View();
         }
 
@@ -61,13 +56,10 @@ namespace RC.Controllers
                 new ClaimsPrincipal(claimsIdentity),
                 authProperties);
 
-            if (user.Role == "Admin")
-                return RedirectToAction("Index", "Adm");
-
+            if (user.Role == "Admin") return RedirectToAction("Index", "Adm");
             return RedirectToAction("Index", "Sub");
         }
 
-        // 2) إنشاء حساب
         [HttpGet]
         public IActionResult Register()
         {
@@ -79,6 +71,13 @@ namespace RC.Controllers
         public async Task<IActionResult> Register(RegVM model)
         {
             if (!ModelState.IsValid) return View(model);
+
+            // التحقق من رقم الشركة إذا كان الحساب تجارياً
+            if (model.AccountType == "Commercial" && string.IsNullOrEmpty(model.CompanyId))
+            {
+                ModelState.AddModelError("CompanyId", "رقم الشركة مطلوب للحسابات التجارية.");
+                return View(model);
+            }
 
             var existingUser = await _db.GetUser(model.Email);
             if (existingUser != null)
@@ -95,7 +94,9 @@ namespace RC.Controllers
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
                     PasswordHash = _pwd.Hash(model.Password),
-                    Role = "Subscriber"
+                    Role = "Subscriber",
+                    AccountType = model.AccountType,
+                    CompanyId = model.AccountType == "Commercial" ? model.CompanyId : null
                 };
 
                 await _db.AddUser(user);
@@ -120,7 +121,6 @@ namespace RC.Controllers
             }
         }
 
-        // 3) تسجيل الخروج
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
@@ -128,7 +128,6 @@ namespace RC.Controllers
             return RedirectToAction("Index", "Hom");
         }
 
-        // 4) رفض الوصول
         [HttpGet]
         public IActionResult Denied()
         {

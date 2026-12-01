@@ -4,8 +4,7 @@
 }
 
 <div class="flex items-center justify-center min-h-[80vh] px-4">
-    <div class="glass p-8 rounded-2xl w-full max-w-md border border-slate-700 relative overflow-hidden group">
-        <!-- تأثيرات خلفية -->
+    <div class="glass p-8 rounded-2xl w-full max-w-md border border-slate-700 relative overflow-hidden group shadow-[0_0_30px_rgba(139,92,246,0.15)]">
         <div class="absolute -top-10 -right-10 w-32 h-32 bg-purple-600 rounded-full blur-[80px] opacity-30 group-hover:opacity-50 transition-opacity"></div>
 
         <div class="text-center mb-8 relative z-10">
@@ -34,15 +33,15 @@
                 <span asp-validation-for="Password" class="text-red-400 text-xs mt-1 block"></span>
             </div>
 
-            <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center justify-between mb-8">
                 <label class="flex items-center gap-2 text-sm text-slate-400 cursor-pointer">
                     <input asp-for="RememberMe" class="rounded bg-slate-900 border-slate-700 text-purple-500 focus:ring-purple-500">
                     تذكرني
                 </label>
-                <a asp-action="Register" class="text-sm text-purple-400 hover:text-purple-300">ليس لديك حساب؟</a>
+                <a asp-action="Register" class="text-sm text-purple-400 hover:text-purple-300 font-bold">ليس لديك حساب؟</a>
             </div>
 
-            <button type="submit" class="w-full bg-gradient-to-r from-blue-700 to-purple-700 hover:from-blue-600 hover:to-purple-600 text-white font-bold py-3 rounded-lg transition-all hover:shadow-[0_0_15px_rgba(139,92,246,0.4)]">
+            <button type="submit" class="btn-3d w-full py-3 text-lg">
                 تسجيل الدخول
             </button>
         </form>
