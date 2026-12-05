@@ -10,6 +10,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<DbS>();
 builder.Services.AddSingleton<ImgS>();
 builder.Services.AddSingleton<PwdS>();
+builder.Services.AddSingleton<EmailS>();
 
 // 3) إعداد المصادقة
 builder.Services
