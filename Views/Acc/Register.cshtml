@@ -3,105 +3,90 @@
     ViewData["Title"] = "إنشاء حساب";
 }
 
-<div class="flex items-center justify-center min-h-[85vh] px-4 py-10">
-    <div class="glass p-8 rounded-2xl w-full max-w-lg border border-slate-700 relative overflow-hidden group shadow-[0_0_30px_rgba(139,92,246,0.15)]">
-        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-600 rounded-full blur-[80px] opacity-30 group-hover:opacity-50 transition-opacity"></div>
+<div class="max-w-md mx-auto mt-10 p-6 glass rounded-xl relative">
+    <form id="regForm" method="post" asp-action="Register">
+        <!-- الخطوة 1: البيانات -->
+        <div id="step1">
+            <h2 class="text-2xl text-white font-bold mb-4">إنشاء حساب جديد</h2>
+            
+            <select id="accType" class="w-full mb-3 p-2 bg-slate-800 text-white rounded" onchange="toggleType()">
+                <option value="Personal">حساب شخصي (للمتصفحين والمشترين)</option>
+                <option value="Commercial">حساب شركة (لعرض وبيع السيارات)</option>
+            </select>
 
-        <div class="text-center mb-8 relative z-10">
-            <h2 class="text-3xl font-tech font-bold text-white mb-2">انضم إلينا</h2>
-            <p class="text-slate-400">أنشئ حسابك لعرض وبيع سياراتك</p>
+            <input type="text" name="FullName" placeholder="الاسم الكامل" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
+            <input type="text" name="PhoneNumber" id="phone" placeholder="رقم الهاتف (10 أرقام)" maxlength="10" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
+            <input type="email" name="Email" id="email" placeholder="البريد الإلكتروني" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
+            <input type="password" name="Password" placeholder="كلمة المرور" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
+            
+            <button type="button" onclick="sendCode()" class="btn-3d w-full py-2 text-white rounded">تم (إرسال كود التحقق)</button>
         </div>
 
-        <form asp-action="Register" method="post" class="relative z-10">
-            <div asp-validation-summary="ModelOnly" class="text-red-400 text-sm mb-4 bg-red-400/10 p-3 rounded-lg border border-red-400/20"></div>
+        <!-- الخطوة 2: التحقق -->
+        <div id="step2" class="hidden">
+            <h2 class="text-xl text-green-400 font-bold mb-4">تم إرسال الكود! تحقق من بريدك.</h2>
+            <input type="text" id="verifyCodeInput" placeholder="أدخل كود التحقق" class="w-full mb-3 p-2 bg-slate-800 text-white rounded text-center tracking-widest text-xl" />
+            <button type="button" onclick="verifyCode()" id="verifyBtn" class="btn-3d w-full py-2 text-white rounded">تحقق</button>
+        </div>
 
-            <!-- اختيار نوع الحساب -->
-            <div class="mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-700">
-                <label class="block text-sm text-slate-300 mb-3 font-bold">نوع الحساب:</label>
-                <div class="flex gap-6">
-                    <label class="flex items-center gap-2 cursor-pointer text-white">
-                        <input type="radio" asp-for="AccountType" value="Personal" checked class="w-4 h-4 text-purple-500 focus:ring-purple-500">
-                        شخصي
-                    </label>
-                    <label class="flex items-center gap-2 cursor-pointer text-white">
-                        <input type="radio" asp-for="AccountType" value="Commercial" class="w-4 h-4 text-purple-500 focus:ring-purple-500">
-                        تجاري / شركة
-                    </label>
-                </div>
-            </div>
-
-            <!-- حقل رقم الشركة (مخفي افتراضياً) -->
-            <div id="companyField" class="mb-4 hidden">
-                <label asp-for="CompanyId" class="block text-sm text-slate-300 mb-2"></label>
-                <input asp-for="CompanyId" id="companyInput" maxlength="13" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500 transition-colors" placeholder="1234567890123" />
-                <span asp-validation-for="CompanyId" class="text-red-400 text-xs mt-1 block"></span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label asp-for="FullName" class="block text-sm text-slate-300 mb-2"></label>
-                    <input asp-for="FullName" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500 transition-colors" placeholder="الاسم الثلاثي" />
-                    <span asp-validation-for="FullName" class="text-red-400 text-xs mt-1 block"></span>
-                </div>
-                <div>
-                    <label asp-for="PhoneNumber" class="block text-sm text-slate-300 mb-2"></label>
-                    <input asp-for="PhoneNumber" maxlength="10" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500 transition-colors" placeholder="05xxxxxxxx" />
-                    <span asp-validation-for="PhoneNumber" class="text-red-400 text-xs mt-1 block"></span>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <label asp-for="Email" class="block text-sm text-slate-300 mb-2"></label>
-                <input asp-for="Email" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500 transition-colors" placeholder="example@mail.com" />
-                <span asp-validation-for="Email" class="text-red-400 text-xs mt-1 block"></span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                <div>
-                    <label asp-for="Password" class="block text-sm text-slate-300 mb-2"></label>
-                    <input asp-for="Password" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500 transition-colors" placeholder="••••••••" />
-                    <span asp-validation-for="Password" class="text-red-400 text-xs mt-1 block"></span>
-                </div>
-                <div>
-                    <label asp-for="ConfirmPassword" class="block text-sm text-slate-300 mb-2"></label>
-                    <input asp-for="ConfirmPassword" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500 transition-colors" placeholder="••••••••" />
-                    <span asp-validation-for="ConfirmPassword" class="text-red-400 text-xs mt-1 block"></span>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-3d w-full py-3 text-lg mb-4">
-                إنشاء الحساب
-            </button>
-
-            <p class="text-center text-sm text-slate-400">
-                لديك حساب بالفعل؟ <a asp-action="Login" class="text-purple-400 hover:text-purple-300 font-bold">تسجيل الدخول</a>
-            </p>
-        </form>
-    </div>
+        <!-- الخطوة 3: إكمال -->
+        <div id="step3" class="hidden">
+            <h2 class="text-xl text-purple-400 font-bold mb-4">تم التحقق بنجاح!</h2>
+            <label class="text-sm text-slate-300">رقم الشركة (13 رقم):</label>
+            <input type="text" name="CompanyId" id="companyIdResult" readonly class="w-full mb-4 p-2 bg-slate-900 text-purple-400 font-bold text-center rounded border border-purple-500" />
+            <input type="hidden" name="AccountType" id="hiddenType" />
+            <button type="submit" onclick="showLoader()" class="btn-3d w-full py-2 text-white rounded">إنشاء الحساب</button>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
     <script>
-        // سكريبت لإظهار وإخفاء حقل رقم الشركة
-        const radios = document.querySelectorAll('input[name="AccountType"]');
-        const companyField = document.getElementById('companyField');
-        const companyInput = document.getElementById('companyInput');
-
-        function toggleCompanyField() {
-            const selectedValue = document.querySelector('input[name="AccountType"]:checked').value;
-            if (selectedValue === 'Commercial') {
-                companyField.classList.remove('hidden');
-                companyInput.setAttribute('required', 'required');
-            } else {
-                companyField.classList.add('hidden');
-                companyInput.removeAttribute('required');
-                companyInput.value = ''; // مسح القيمة إذا عاد لشخصي
+        function toggleType() {
+            var typeEl = document.getElementById('accType') as HTMLSelectElement;
+            var hiddenEl = document.getElementById('hiddenType') as HTMLInputElement;
+            if (typeEl && hiddenEl) {
+                hiddenEl.value = typeEl.value;
             }
         }
+        toggleType();
 
-        radios.forEach(radio => radio.addEventListener('change', toggleCompanyField));
-        // تشغيل الدالة عند تحميل الصفحة
-        toggleCompanyField();
+        function sendCode() {
+            var emailEl = document.getElementById('email') as HTMLInputElement;
+            if (!emailEl || !emailEl.value) return alert("أدخل الإيميل أولاً");
+            showLoader();
+            fetch('/Acc/SendCode?email=' + emailEl.value, { method: 'POST' })
+                .then(r => r.json()).then(data => {
+                    hideLoader();
+                    if (data.success) {
+                        var step1 = document.getElementById('step1');
+                        var step2 = document.getElementById('step2');
+                        if (step1 && step2) {
+                            step1.classList.add('hidden');
+                            step2.classList.remove('hidden');
+                        }
+                    } else { alert(data.msg); }
+                });
+        }
+
+        function verifyCode() {
+            var codeEl = document.getElementById('verifyCodeInput') as HTMLInputElement;
+            if (!codeEl) return;
+            showLoader();
+            fetch('/Acc/VerifyCode?inputCode=' + codeEl.value, { method: 'POST' })
+                .then(r => r.json()).then(data => {
+                    hideLoader();
+                    if (data.success) {
+                        var step2 = document.getElementById('step2');
+                        var step3 = document.getElementById('step3');
+                        var compRes = document.getElementById('companyIdResult') as HTMLInputElement;
+                        if (step2 && step3 && compRes) {
+                            step2.classList.add('hidden');
+                            step3.classList.remove('hidden');
+                            compRes.value = data.companyId;
+                        }
+                    } else { alert("كود غير صحيح!"); }
+                });
+        }
     </script>
 }

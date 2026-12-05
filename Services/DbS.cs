@@ -6,68 +6,41 @@ namespace RC.Services
     public class DbS
     {
         private readonly IMongoDatabase _db;
-        private readonly int _maxSubs;
-
         public DbS(IConfiguration config)
         {
             var client = new MongoClient(config["MongoDB:ConnectionString"]);
             _db = client.GetDatabase(config["MongoDB:DatabaseName"]);
-            _maxSubs = int.Parse(config["AppSettings:MaxSubscribers"] ?? "5");
         }
 
         public IMongoCollection<AppUser> Users => _db.GetCollection<AppUser>("Users");
         public IMongoCollection<Car> Cars => _db.GetCollection<Car>("Cars");
+        public IMongoCollection<Invoice> Invoices => _db.GetCollection<Invoice>("Invoices");
 
         public async Task<AppUser?> GetUser(string email) => await Users.Find(u => u.Email == email).FirstOrDefaultAsync();
         public async Task<AppUser?> GetUserById(string id) => await Users.Find(u => u.Id == id).FirstOrDefaultAsync();
-        public async Task<List<AppUser>> GetAllSubs() => await Users.Find(u => u.Role == "Subscriber").ToListAsync();
 
-        public async Task AddUser(AppUser u)
-        {
-            if (u.Role == "Subscriber")
-            {
-                var count = await Users.CountDocumentsAsync(x => x.Role == "Subscriber");
-                if (count >= _maxSubs) throw new Exception("تم الوصول للحد الأقصى (5 مشتركين).");
-            }
-            await Users.InsertOneAsync(u);
-        }
+        // جلب الشركات فقط
+        public async Task<List<AppUser>> GetAllCompanies() => await Users.Find(u => u.Role == "Company").ToListAsync();
 
+        // جلب عدد الزوار (الحسابات الشخصية)
+        public async Task<long> GetVisitorsCount() => await Users.CountDocumentsAsync(u => u.Role == "Personal");
+
+        public async Task AddUser(AppUser u) => await Users.InsertOneAsync(u);
         public async Task UpdateUser(AppUser user) => await Users.ReplaceOneAsync(u => u.Id == user.Id, user);
+        public async Task DelUser(string id) => await Users.DeleteOneAsync(u => u.Id == id);
 
-        public async Task DelUser(string id)
-        {
-            await Cars.DeleteManyAsync(c => c.OwnerId == id);
-            await Users.DeleteOneAsync(u => u.Id == id);
-        }
-
-        public async Task<List<Car>> GetAllCars(string? search = null)
-        {
-            var f = Builders<Car>.Filter.Empty;
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                f = Builders<Car>.Filter.Or(
-                    Builders<Car>.Filter.Regex(c => c.Brand, new MongoDB.Bson.BsonRegularExpression(search, "i")),
-                    Builders<Car>.Filter.Regex(c => c.ModelName, new MongoDB.Bson.BsonRegularExpression(search, "i"))
-                );
-            }
-            return await Cars.Find(f).SortByDescending(c => c.CreatedAt).ToListAsync();
-        }
-
+        public async Task<List<Car>> GetAllCars() => await Cars.Find(_ => true).ToListAsync();
         public async Task<List<Car>> GetCarsByOwner(string ownerId) => await Cars.Find(c => c.OwnerId == ownerId).ToListAsync();
         public async Task<Car?> GetCar(string id) => await Cars.Find(c => c.Id == id).FirstOrDefaultAsync();
-
-        public async Task AddCar(Car c)
-        {
-            var u = await GetUserById(c.OwnerId);
-            if (u == null) throw new Exception("المستخدم غير موجود.");
-
-            var count = await Cars.CountDocumentsAsync(x => x.OwnerId == c.OwnerId);
-            if (count >= u.CarQuota) throw new Exception($"الحد الأقصى لسياراتك هو ({u.CarQuota}).");
-
-            await Cars.InsertOneAsync(c);
-        }
-
+        public async Task AddCar(Car c) => await Cars.InsertOneAsync(c);
         public async Task UpdateCar(Car car) => await Cars.ReplaceOneAsync(c => c.Id == car.Id, car);
         public async Task DelCar(string id) => await Cars.DeleteOneAsync(c => c.Id == id);
+
+        public async Task AddInvoice(Invoice inv) => await Invoices.InsertOneAsync(inv);
+        public async Task<Invoice?> GetInvoice(string number) => await Invoices.Find(i => i.InvoiceNumber == number).FirstOrDefaultAsync();
+
+        // جلب أحدث 10 فواتير
+        public async Task<List<Invoice>> GetRecentInvoices() => await Invoices.Find(_ => true).SortByDescending(i => i.CreatedAt).Limit(10).ToListAsync();
+        public async Task<List<Invoice>> GetAllInvoices() => await Invoices.Find(_ => true).SortByDescending(i => i.CreatedAt).ToListAsync();
     }
 }

@@ -7,7 +7,7 @@ using System.Security.Claims;
 
 namespace RC.Controllers
 {
-    [Authorize(Roles = "Subscriber")]
+    [Authorize(Roles = "Company")] // تم التقييد بحسابات الشركات فقط
     public class SubController : Controller
     {
         private readonly DbS _db;
@@ -22,12 +22,13 @@ namespace RC.Controllers
         public async Task<IActionResult> Index()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var cars = await _db.GetCarsByOwner(userId!);
-            var user = await _db.GetUserById(userId!);
+            if (string.IsNullOrEmpty(userId)) return RedirectToAction("Login", "Acc");
+
+            var cars = await _db.GetCarsByOwner(userId);
+            var user = await _db.GetUserById(userId);
 
             ViewBag.Quota = user?.CarQuota ?? 4;
 
-            // تمرير التحذير لواجهة المشترك
             if (user != null && user.WarningDeadline.HasValue && user.WarningDeadline > DateTime.UtcNow)
             {
                 ViewBag.Warning = true;
@@ -46,19 +47,20 @@ namespace RC.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return RedirectToAction("Login", "Acc");
+
             string imgUrl = "";
 
             if (model.ImageFile != null)
             {
                 var uploadedUrl = await _img.Upload(model.ImageFile);
-
                 if (!string.IsNullOrEmpty(uploadedUrl))
                 {
                     imgUrl = uploadedUrl;
                 }
                 else
                 {
-                    ModelState.AddModelError("ImageFile", "فشل رفع الصورة إلى السحابة. يرجى التأكد من مفتاح الـ API أو المحاولة لاحقاً.");
+                    ModelState.AddModelError("ImageFile", "فشل رفع الصورة. يرجى المحاولة لاحقاً.");
                     return View(model);
                 }
             }
@@ -72,7 +74,7 @@ namespace RC.Controllers
             {
                 var car = new Car
                 {
-                    OwnerId = userId!,
+                    OwnerId = userId,
                     Brand = model.Brand,
                     ModelName = model.ModelName,
                     Description = model.Description,
