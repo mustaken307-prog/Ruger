@@ -1,92 +1,46 @@
-﻿@model RC.ViewModels.RegVM
-@{
-    ViewData["Title"] = "إنشاء حساب";
-}
+@model RC.ViewModels.RegVM
+@{ ViewData["Title"] = "إنشاء حساب"; }
 
-<div class="max-w-md mx-auto mt-10 p-6 glass rounded-xl relative">
+<div class="max-w-md mx-auto mt-10 p-6 glass rounded-xl relative border border-slate-700">
     <form id="regForm" method="post" asp-action="Register">
-        <!-- الخطوة 1: البيانات -->
+        <!-- الخطوة 1: البيانات الأساسية -->
         <div id="step1">
-            <h2 class="text-2xl text-white font-bold mb-4">إنشاء حساب جديد</h2>
+            <h2 class="text-2xl text-white font-bold mb-6 text-center">إنشاء حساب جديد</h2>
             
-            <select id="accType" class="w-full mb-3 p-2 bg-slate-800 text-white rounded" onchange="toggleType()">
+            <select id="accType" class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" onchange="toggleType()">
                 <option value="Personal">حساب شخصي (للمتصفحين والمشترين)</option>
                 <option value="Commercial">حساب شركة (لعرض وبيع السيارات)</option>
             </select>
 
-            <input type="text" name="FullName" placeholder="الاسم الكامل" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
-            <input type="text" name="PhoneNumber" id="phone" placeholder="رقم الهاتف (10 أرقام)" maxlength="10" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
-            <input type="email" name="Email" id="email" placeholder="البريد الإلكتروني" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
-            <input type="password" name="Password" placeholder="كلمة المرور" required class="w-full mb-3 p-2 bg-slate-800 text-white rounded" />
+            <input type="text" name="FullName" placeholder="الاسم الكامل" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
+            <input type="text" name="PhoneNumber" id="phone" placeholder="رقم الهاتف (10 أرقام)" maxlength="10" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
+            <input type="email" name="Email" id="email" placeholder="البريد الإلكتروني" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
+            <input type="password" name="Password" placeholder="كلمة المرور" required class="w-full mb-6 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
             
-            <button type="button" onclick="sendCode()" class="btn-3d w-full py-2 text-white rounded">تم (إرسال كود التحقق)</button>
+            <!-- زر الانتقال للتحقق -->
+            <button type="button" onclick="sendCode()" class="btn-3d w-full py-3 text-white rounded font-bold text-lg">تم (إرسال كود التحقق)</button>
         </div>
 
-        <!-- الخطوة 2: التحقق -->
+        <!-- الخطوة 2: التحقق من الكود -->
         <div id="step2" class="hidden">
-            <h2 class="text-xl text-green-400 font-bold mb-4">تم إرسال الكود! تحقق من بريدك.</h2>
-            <input type="text" id="verifyCodeInput" placeholder="أدخل كود التحقق" class="w-full mb-3 p-2 bg-slate-800 text-white rounded text-center tracking-widest text-xl" />
-            <button type="button" onclick="verifyCode()" id="verifyBtn" class="btn-3d w-full py-2 text-white rounded">تحقق</button>
+            <h2 class="text-xl text-green-400 font-bold mb-4 text-center">تم إرسال الكود! تحقق من بريدك.</h2>
+            <p class="text-slate-400 text-sm text-center mb-4">قد يستغرق وصول الإيميل دقيقة واحدة، تأكد من مجلد الـ Spam إذا لم تجده.</p>
+            <input type="text" id="verifyCodeInput" placeholder="أدخل كود التحقق المكون من 6 أرقام" class="w-full mb-4 p-3 bg-slate-800 text-white rounded text-center tracking-widest text-xl border border-slate-600 outline-none focus:border-green-500" />
+            <button type="button" onclick="verifyCode()" id="verifyBtn" class="btn-3d w-full py-3 text-white rounded font-bold text-lg bg-green-600 hover:bg-green-500 shadow-[0_4px_0_#14532d]">تحقق</button>
         </div>
 
-        <!-- الخطوة 3: إكمال -->
+        <!-- الخطوة 3: إكمال التسجيل -->
         <div id="step3" class="hidden">
-            <h2 class="text-xl text-purple-400 font-bold mb-4">تم التحقق بنجاح!</h2>
-            <label class="text-sm text-slate-300">رقم الشركة (13 رقم):</label>
-            <input type="text" name="CompanyId" id="companyIdResult" readonly class="w-full mb-4 p-2 bg-slate-900 text-purple-400 font-bold text-center rounded border border-purple-500" />
+            <h2 class="text-xl text-purple-400 font-bold mb-4 text-center">تم التحقق بنجاح! 🎉</h2>
+            <label class="text-sm text-slate-300 mb-2 block">رقم الشركة (13 رقم):</label>
+            <input type="text" name="CompanyId" id="companyIdResult" readonly class="w-full mb-6 p-3 bg-slate-900 text-purple-400 font-bold text-center text-xl rounded border border-purple-500 cursor-not-allowed" />
             <input type="hidden" name="AccountType" id="hiddenType" />
-            <button type="submit" onclick="showLoader()" class="btn-3d w-full py-2 text-white rounded">إنشاء الحساب</button>
+            <button type="submit" onclick="showLoader()" class="btn-3d w-full py-3 text-white rounded font-bold text-lg">إنشاء الحساب</button>
         </div>
     </form>
 </div>
 
 @section Scripts {
-    <script>
-        function toggleType() {
-            var typeEl = document.getElementById('accType') as HTMLSelectElement;
-            var hiddenEl = document.getElementById('hiddenType') as HTMLInputElement;
-            if (typeEl && hiddenEl) {
-                hiddenEl.value = typeEl.value;
-            }
-        }
-        toggleType();
-
-        function sendCode() {
-            var emailEl = document.getElementById('email') as HTMLInputElement;
-            if (!emailEl || !emailEl.value) return alert("أدخل الإيميل أولاً");
-            showLoader();
-            fetch('/Acc/SendCode?email=' + emailEl.value, { method: 'POST' })
-                .then(r => r.json()).then(data => {
-                    hideLoader();
-                    if (data.success) {
-                        var step1 = document.getElementById('step1');
-                        var step2 = document.getElementById('step2');
-                        if (step1 && step2) {
-                            step1.classList.add('hidden');
-                            step2.classList.remove('hidden');
-                        }
-                    } else { alert(data.msg); }
-                });
-        }
-
-        function verifyCode() {
-            var codeEl = document.getElementById('verifyCodeInput') as HTMLInputElement;
-            if (!codeEl) return;
-            showLoader();
-            fetch('/Acc/VerifyCode?inputCode=' + codeEl.value, { method: 'POST' })
-                .then(r => r.json()).then(data => {
-                    hideLoader();
-                    if (data.success) {
-                        var step2 = document.getElementById('step2');
-                        var step3 = document.getElementById('step3');
-                        var compRes = document.getElementById('companyIdResult') as HTMLInputElement;
-                        if (step2 && step3 && compRes) {
-                            step2.classList.add('hidden');
-                            step3.classList.remove('hidden');
-                            compRes.value = data.companyId;
-                        }
-                    } else { alert("كود غير صحيح!"); }
-                });
-        }
-    </script>
+    <!-- استدعاء ملف الجافاسكريبت الخارجي فقط -->
+    <script src="~/js/register.js"></script>
 }
