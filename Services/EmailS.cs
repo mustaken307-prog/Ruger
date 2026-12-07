@@ -8,22 +8,23 @@ namespace RC.Services
     {
         private readonly string _apiKey;
         private readonly HttpClient _httpClient;
+        private readonly string _senderEmail = "mustaken307@gmail.com"; // بريدك المسجل في Brevo
 
         public EmailS(IConfiguration config)
         {
-            _apiKey = config["Resend:ApiKey"] ?? "";
+            _apiKey = config["Brevo:ApiKey"] ?? "";
             _httpClient = new HttpClient();
-            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
+            _httpClient.DefaultRequestHeaders.Add("api-key", _apiKey);
         }
 
         public async Task SendVerificationCode(string toEmail, string code)
         {
             var payload = new
             {
-                from = "onboarding@resend.dev", // إيميل Resend التجريبي
-                to = toEmail,
+                sender = new { name = "RUGER Cars", email = _senderEmail },
+                to = new[] { new { email = toEmail } },
                 subject = "كود التحقق الخاص بك - RUGER",
-                html = $@"
+                htmlContent = $@"
                     <div style='font-family: Arial; text-align: center; background-color: #0a0a0a; color: white; padding: 20px;'>
                         <h2 style='color: #a855f7;'>مرحباً بك في RUGER</h2>
                         <p>كود التحقق الخاص بك هو:</p>
@@ -32,12 +33,12 @@ namespace RC.Services
             };
 
             var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-            var response = await _httpClient.PostAsync("https://api.resend.com/emails", content);
+            var response = await _httpClient.PostAsync("https://api.brevo.com/v3/smtp/email", content);
             
             if (!response.IsSuccessStatusCode)
             {
                 var error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Resend API Error: {error}");
+                throw new Exception($"Brevo API Error: {error}");
             }
         }
     }
