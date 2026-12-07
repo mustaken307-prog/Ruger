@@ -1,48 +1,44 @@
-﻿using System.Net;
-using System.Net.Mail;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 
 namespace RC.Services
 {
     public class EmailS
     {
-        private readonly IConfiguration _config;
+        private readonly string _apiKey;
+        private readonly HttpClient _httpClient;
 
         public EmailS(IConfiguration config)
         {
-            _config = config;
+            _apiKey = config["Resend:ApiKey"] ?? "";
+            _httpClient = new HttpClient();
+            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
         }
 
         public async Task SendVerificationCode(string toEmail, string code)
         {
-            var host = _config["EmailSettings:Host"]!;
-            var port = int.Parse(_config["EmailSettings:Port"]!);
-            var email = _config["EmailSettings:Email"]!;
-            var password = _config["EmailSettings:Password"]!;
-
-            var smtpClient = new SmtpClient(host)
+            var payload = new
             {
-                Port = port,
-                Credentials = new NetworkCredential(email, password),
-                EnableSsl = true,
-            };
-
-            var mailMessage = new MailMessage
-            {
-                From = new MailAddress(email, "RUGER Cars"),
-                Subject = "كود التحقق الخاص بك - RUGER",
-                Body = $@"
+                from = "onboarding@resend.dev", // إيميل Resend التجريبي
+                to = toEmail,
+                subject = "كود التحقق الخاص بك - RUGER",
+                html = $@"
                     <div style='font-family: Arial; text-align: center; background-color: #0a0a0a; color: white; padding: 20px;'>
                         <h2 style='color: #a855f7;'>مرحباً بك في RUGER</h2>
                         <p>كود التحقق الخاص بك هو:</p>
                         <h1 style='background: #1e3a8a; padding: 10px; display: inline-block; border-radius: 8px;'>{code}</h1>
-                        <p>لا تشارك هذا الكود مع أي شخص.</p>
-                    </div>",
-                IsBodyHtml = true,
+                    </div>"
             };
 
-            mailMessage.To.Add(toEmail);
-
-            await smtpClient.SendMailAsync(mailMessage);
+            var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            var response = await _httpClient.PostAsync("https://api.resend.com/emails", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Resend API Error: {error}");
+            }
         }
     }
 }
