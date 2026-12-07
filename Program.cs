@@ -3,16 +3,29 @@ using RC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1) إضافة خدمة MVC
-builder.Services.AddControllersWithViews();
+// 1. تجهيز الذاكرة الموزعة (مهم جداً لعمل الجلسات على Render)
+builder.Services.AddDistributedMemoryCache();
 
-// 2) تسجيل الخدمات المختصرة (هذا يحل مشكلة الشاشة البيضاء)
+// 2. إضافة خدمة الجلسات (Session) لحفظ كود التحقق
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // مدة بقاء الكود صالحاً
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// 3. إضافة خدمة MVC
+builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+
+// 4. تسجيل الخدمات (Dependency Injection)
 builder.Services.AddSingleton<DbS>();
 builder.Services.AddSingleton<ImgS>();
 builder.Services.AddSingleton<PwdS>();
 builder.Services.AddSingleton<EmailS>();
+builder.Services.AddHostedService<TaskS>();
 
-// 3) إعداد المصادقة
+// 5. إعداد المصادقة (تسجيل الدخول)
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -23,11 +36,11 @@ builder.Services
         options.SlidingExpiration = true;
         options.Cookie.Name = "RC.Auth";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     });
 
 var app = builder.Build();
 
+// 6. إعداد البيئة (إظهار الأخطاء في وضع التطوير فقط)
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -38,10 +51,12 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
+// 🛑 هذا السطر هو الأهم: يجب أن يأتي بعد UseRouting وقبل UseAuthentication
+app.UseSession(); 
+
 app.UseAuthentication();
 app.UseAuthorization();
 
-// 4) تغيير مسار البداية ليفتح واجهتنا الرئيسية (Hom) بدلاً من (Home)
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Hom}/{action=Index}/{id?}");
