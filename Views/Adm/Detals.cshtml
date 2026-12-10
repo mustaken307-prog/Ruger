@@ -1,6 +1,7 @@
-﻿@model RC.Models.AppUser
+@model RC.Models.AppUser
 @{
     ViewData["Title"] = "تفاصيل الشركة";
+    // حماية ضد القيم الفارغة
     var cars = ViewBag.Cars as List<RC.Models.Car> ?? new List<RC.Models.Car>();
 }
 
@@ -18,8 +19,7 @@
             <i data-lucide="building-2" class="w-6 h-6 text-purple-500"></i> بيانات: @Model.FullName
         </h2>
 
-        @if (Model.WarningDeadline.HasValue && Model.WarningDeadline > DateTime.UtcNow)
-        {
+        @if(Model.WarningDeadline.HasValue && Model.WarningDeadline > DateTime.UtcNow) {
             <div class="mb-6 bg-red-900/30 border border-red-500/50 p-4 rounded-lg flex items-center gap-3">
                 <i data-lucide="alert-triangle" class="w-6 h-6 text-red-500 animate-pulse"></i>
                 <p class="text-red-200 font-bold">تحذير نشط: الشركة لديها مهلة حتى @Model.WarningDeadline.Value.ToLocalTime().ToString("HH:mm") لتقليص سياراتها وإلا سيتم الحذف.</p>
@@ -34,7 +34,7 @@
             </div>
             <div>
                 <label class="text-sm text-slate-400">الرقم التجاري (13 رقم)</label>
-                <input type="text" value="@Model.CompanyId" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-500 mt-1 cursor-not-allowed" />
+                <input type="text" value="@(Model.CompanyId ?? "غير متوفر")" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-500 mt-1 cursor-not-allowed" />
             </div>
             <div>
                 <label class="text-sm text-red-400 font-bold">الحد الأقصى للسيارات (تحذير)</label>
@@ -48,8 +48,7 @@
 
     <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="car" class="w-6 h-6 text-blue-400"></i> معروضات الشركة (@cars.Count)</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @foreach (var car in cars)
-        {
+        @foreach(var car in cars) {
             <div class="glass rounded-xl border border-slate-700 overflow-hidden">
                 <img src="@car.ImageUrl" class="w-full h-40 object-cover" alt="@car.ModelName">
                 <form asp-action="UpdateCar" method="post" class="p-4">
@@ -69,8 +68,7 @@
                 </form>
             </div>
         }
-        @if (cars.Count == 0)
-        {
+        @if(cars.Count == 0) {
             <div class="col-span-full text-center p-10 glass rounded-xl text-slate-500">لا توجد سيارات لهذه الشركة.</div>
         }
     </div>
@@ -81,10 +79,10 @@
     <form asp-action="SendMessage" method="post" class="glass p-6 rounded-xl w-full max-w-md border border-blue-500/30">
         <input type="hidden" name="id" value="@Model.Id" />
         <h3 class="text-xl text-white font-bold mb-4 flex items-center gap-2"><i data-lucide="send" class="w-5 h-5 text-blue-400"></i> إرسال رسالة للإدارة</h3>
-        <textarea name="message" rows="4" placeholder="اكتب رسالتك هنا... ستظهر للشركة عند تسجيل دخولها." class="w-full p-3 bg-slate-800 text-white rounded mb-4 border border-slate-600 outline-none focus:border-blue-500"></textarea>
+        <textarea name="message" rows="4" placeholder="اكتب رسالتك هنا... ستظهر للشركة عند تسجيل دخولها." class="w-full p-3 bg-slate-800 text-white rounded mb-4 border border-slate-600 outline-none focus:border-blue-500" required></textarea>
         <div class="flex gap-2">
             <button type="submit" onclick="showLoader()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded">إرسال</button>
-            <button type="button" onclick="closeMsgModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2 rounded">إلغاء</button>
+            <button type="button" onclick="document.getElementById('msgModal').style.display='none'" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2 rounded">إلغاء</button>
         </div>
     </form>
 </div>
