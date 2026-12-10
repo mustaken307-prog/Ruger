@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RC.Models;
 using RC.Services;
-using MongoDB.Driver;
+using MongoDB.Driver; // ضروري لعملية ToListAsync
 
 namespace RC.Controllers
 {
@@ -12,9 +12,9 @@ namespace RC.Controllers
         private readonly DbS _db;
         public AdmController(DbS db) { _db = db; }
 
+        // 1) لوحة التحكم الرئيسية (عرض الشركات والإحصائيات)
         public async Task<IActionResult> Index()
         {
-            // إحصائيات
             var companies = await _db.GetAllCompanies();
             var allCars = await _db.GetAllCars();
             var visitorsCount = await _db.GetVisitorsCount();
@@ -28,19 +28,23 @@ namespace RC.Controllers
             return View(companies);
         }
 
-        // صفحة تفاصيل الشركة
+        // 2) صفحة تفاصيل الشركة (المعروضات والمراسلة)
         [HttpGet]
         public async Task<IActionResult> Details(string id)
         {
+            if (string.IsNullOrEmpty(id)) return NotFound();
+
             var company = await _db.GetUserById(id);
             if (company == null || company.Role != "Company") return NotFound();
 
             var cars = await _db.GetCarsByOwner(id);
             ViewBag.Cars = cars;
-            return View(company);
+            
+            // تحديد المسار الكامل والصريح لمنع خطأ عدم العثور على الصفحة
+            return View("~/Views/Adm/Details.cshtml", company); 
         }
 
-        // تحديث بيانات الشركة (التحذير فقط عند تقليص المساحة)
+        // 3) تحديث بيانات الشركة (التحذير فقط عند تقليص المساحة)
         [HttpPost]
         public async Task<IActionResult> UpdateCompany(string id, string phone, int quota)
         {
@@ -48,9 +52,9 @@ namespace RC.Controllers
             if (user != null)
             {
                 user.PhoneNumber = phone;
-
+                
                 // التحذير يعمل فقط إذا كانت المساحة الجديدة أقل من القديمة
-                if (quota < user.CarQuota)
+                if (quota < user.CarQuota) 
                 {
                     user.WarningDeadline = DateTime.UtcNow.AddHours(2);
                 }
@@ -65,7 +69,7 @@ namespace RC.Controllers
             return RedirectToAction("Details", new { id = id });
         }
 
-        // إرسال رسالة للشركة
+        // 4) إرسال رسالة للشركة
         [HttpPost]
         public async Task<IActionResult> SendMessage(string id, string message)
         {
@@ -79,22 +83,7 @@ namespace RC.Controllers
             return RedirectToAction("Details", new { id = id });
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Archive()
-        {
-            var invoices = await _db.GetAllInvoices();
-            return View(invoices);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> SearchInvoice(string number)
-        {
-            var inv = await _db.GetInvoice(number);
-            if (inv == null) return Json(new { success = false });
-            return Json(new { success = true, data = inv });
-        }
-
-        // حفظ تعديلات السيارة من لوحة الأدمن
+        // 5) حفظ تعديلات السيارة من لوحة الأدمن
         [HttpPost]
         public async Task<IActionResult> UpdateCar(string id, string brand, string modelName, decimal price, string description, string companyId)
         {
@@ -109,12 +98,30 @@ namespace RC.Controllers
             }
             return RedirectToAction("Details", new { id = companyId });
         }
-
+        
+        // 6) حذف سيارة من لوحة الأدمن
         [HttpPost]
         public async Task<IActionResult> DeleteCar(string id, string companyId)
         {
             await _db.DelCar(id);
             return RedirectToAction("Details", new { id = companyId });
+        }
+
+        // 7) صفحة الأرشيف (جميع الفواتير)
+        [HttpGet]
+        public async Task<IActionResult> Archive()
+        {
+            var invoices = await _db.GetAllInvoices();
+            return View(invoices);
+        }
+
+        // 8) البحث عن فاتورة برقمها
+        [HttpGet]
+        public async Task<IActionResult> SearchInvoice(string number)
+        {
+            var inv = await _db.GetInvoice(number);
+            if (inv == null) return Json(new { success = false });
+            return Json(new { success = true, data = inv });
         }
     }
 }
