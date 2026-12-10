@@ -15,7 +15,10 @@
             <input type="text" name="FullName" placeholder="الاسم الكامل" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
             <input type="text" name="PhoneNumber" id="phone" placeholder="رقم الهاتف (10 أرقام)" maxlength="10" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
             <input type="email" name="Email" id="email" placeholder="البريد الإلكتروني" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
-            <input type="password" name="Password" placeholder="كلمة المرور" required class="w-full mb-6 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
+            
+            <input type="password" name="Password" placeholder="كلمة المرور" required class="w-full mb-3 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
+            <!-- 👇 هذا هو الحقل الذي كان ناقصاً 👇 -->
+            <input type="password" name="ConfirmPassword" placeholder="تأكيد كلمة المرور" required class="w-full mb-6 p-3 bg-slate-800 text-white rounded border border-slate-600 outline-none focus:border-purple-500" />
             
             <!-- زر الانتقال للتحقق -->
             <button type="button" onclick="sendCode()" class="btn-3d w-full py-3 text-white rounded font-bold text-lg">تم (إرسال كود التحقق)</button>
@@ -41,6 +44,5 @@
 </div>
 
 @section Scripts {
-    <!-- استدعاء ملف الجافاسكريبت الخارجي فقط -->
     <script src="~/js/register.js"></script>
 }
