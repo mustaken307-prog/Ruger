@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using RC.Models;
 using RC.Services;
 using RC.ViewModels;
 using System.Security.Claims;
+using System.Linq; // ضروري لعمل SelectMany
 
 namespace RC.Controllers
 {
@@ -41,7 +42,7 @@ namespace RC.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var user = await _db.GetUser(model.Email);
-
+            
             if (user == null || !_pwd.Verify(model.Password, user.PasswordHash))
             {
                 ModelState.AddModelError("", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
@@ -95,13 +96,13 @@ namespace RC.Controllers
             try
             {
                 var code = new Random().Next(100000, 999999).ToString();
-
+                
                 HttpContext.Session.SetString("RegCode", code);
                 HttpContext.Session.SetString("RegEmail", email);
                 HttpContext.Session.SetString("RegPhone", phone);
 
                 await _email.SendVerificationCode(email, code);
-
+                
                 return Json(new { success = true });
             }
             catch (Exception ex)
@@ -124,11 +125,11 @@ namespace RC.Controllers
             {
                 // توليد الرقم التسلسلي (3 أرقام) وإضافته لرقم الهاتف (10 أرقام) ليصبح 13 رقم
                 var serial = new Random().Next(100, 999).ToString();
-                var companyId = $"{phone}{serial}";
-
+                var companyId = $"{phone}{serial}"; 
+                
                 return Json(new { success = true, companyId = companyId });
             }
-
+            
             return Json(new { success = false });
         }
 
@@ -137,6 +138,12 @@ namespace RC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegVM model, string CompanyId)
         {
+            // 🚨 هذا الكود الجديد لطباعة أي خطأ في الـ Logs
+            foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+            {
+                Console.WriteLine($"VALIDATION ERROR: {error.ErrorMessage}");
+            }
+
             if (!ModelState.IsValid) return View(model);
 
             try
@@ -156,7 +163,7 @@ namespace RC.Controllers
                 };
 
                 await _db.AddUser(user);
-
+                
                 TempData["SuccessMessage"] = "تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن.";
                 return RedirectToAction("Login");
             }
@@ -193,12 +200,12 @@ namespace RC.Controllers
         public async Task<IActionResult> GetMessage()
         {
             if (!User.Identity!.IsAuthenticated) return Json(new { hasMsg = false });
-
+            
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Json(new { hasMsg = false });
 
             var user = await _db.GetUserById(userId);
-
+            
             if (user != null && !string.IsNullOrEmpty(user.AdminMessage) && user.MessageExpiry > DateTime.UtcNow)
             {
                 return Json(new { hasMsg = true, msg = user.AdminMessage });
