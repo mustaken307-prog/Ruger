@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using RC.Models;
 using RC.Services;
 using System.Security.Claims;
@@ -18,7 +18,7 @@ namespace RC.Controllers
             if (!User.Identity!.IsAuthenticated) return Json(new { success = false, msg = "يجب تسجيل الدخول أولاً" });
 
             var car = await _db.GetCar(carId);
-            if (car == null) return Json(new { success = false, msg = "السيارة غير موجودة" });
+            if (car == null) return Json(new { success = false, msg = "عذراً، هذه السيارة تم بيعها للتو أو غير موجودة." });
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Json(new { success = false, msg = "خطأ في جلسة المستخدم" });
@@ -26,10 +26,7 @@ namespace RC.Controllers
             var user = await _db.GetUserById(userId);
             if (user == null) return Json(new { success = false, msg = "المستخدم غير موجود" });
 
-            // توليد رقم الفاتورة: 15 رقم
             var now = DateTime.Now;
-
-            // استخراج الرقم التسلسلي بأمان (إذا كان شخصي نضع 000)
             string serial = "000";
             if (!string.IsNullOrEmpty(user.CompanyId) && user.CompanyId.Length >= 13)
             {
@@ -48,12 +45,12 @@ namespace RC.Controllers
                 BuyerPhone = phone,
                 Address = address,
                 PaymentMethod = payment,
-                SellerCompanyId = car.OwnerId, // في حال أردت ربطها بالبائع
+                SellerCompanyId = car.OwnerId,
                 SellerId = car.OwnerId
             };
 
             await _db.AddInvoice(invoice);
-            await _db.DelCar(car.Id); // حذف السيارة فوراً بعد الشراء
+            await _db.DelCar(car.Id); // حذف السيارة بعد الشراء
 
             return Json(new { success = true, invoice = invoice });
         }
