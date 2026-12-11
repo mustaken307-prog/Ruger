@@ -11,6 +11,7 @@
     </a>
 
     <div class="glass p-6 rounded-xl border border-slate-700 mb-8 relative">
+        <!-- زر المراسلة -->
         <button onclick="openMsgModal()" class="absolute top-6 left-6 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg flex items-center gap-2 font-bold shadow-[0_0_15px_rgba(37,99,235,0.4)] transition-all">
             <i data-lucide="mail" class="w-5 h-5"></i> مراسلة
         </button>
@@ -19,6 +20,7 @@
             <i data-lucide="building-2" class="w-6 h-6 text-purple-500"></i> بيانات: @Model.FullName
         </h2>
 
+        <!-- رسالة التحذير -->
         @if(Model.WarningDeadline.HasValue && Model.WarningDeadline > DateTime.UtcNow) {
             <div class="mb-6 bg-red-900/30 border border-red-500/50 p-4 rounded-lg flex items-center gap-3">
                 <i data-lucide="alert-triangle" class="w-6 h-6 text-red-500 animate-pulse"></i>
@@ -26,6 +28,7 @@
             </div>
         }
 
+        <!-- فورم تعديل البيانات والمساحة -->
         <form asp-action="UpdateCompany" method="post" class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <input type="hidden" name="id" value="@Model.Id" />
             <div>
@@ -46,6 +49,7 @@
         </form>
     </div>
 
+    <!-- عرض سيارات الشركة -->
     <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="car" class="w-6 h-6 text-blue-400"></i> معروضات الشركة (@cars.Count)</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach(var car in cars) {
@@ -87,6 +91,7 @@
     </form>
 </div>
 
+<!-- فورم حذف سيارة (مخفي) -->
 <form id="deleteCarForm" asp-action="DeleteCar" method="post" class="hidden">
     <input type="hidden" name="id" id="delCarId" />
     <input type="hidden" name="companyId" value="@Model.Id" />
