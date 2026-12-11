@@ -1,0 +1,40 @@
+
+@model IEnumerable<RC.Models.Invoice>
+@{ ViewData["Title"] = "أرشيف الفواتير"; }
+
+<div class="max-w-7xl mx-auto p-6 min-h-[70vh]">
+    <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+        <h1 class="text-3xl font-tech text-white flex items-center gap-3">
+            <i data-lucide="archive" class="w-8 h-8 text-purple-500"></i> أرشيف الفواتير
+        </h1>
+        <a asp-action="Index" onclick="showLoader()" class="text-slate-400 hover:text-white transition flex items-center gap-2">
+            <i data-lucide="arrow-right" class="w-5 h-5"></i> العودة للوحة التحكم
+        </a>
+    </div>
+
+    @if(!Model.Any()) {
+        <div class="glass p-12 rounded-2xl text-center border border-slate-700 flex flex-col items-center justify-center">
+            <div class="bg-slate-800 p-6 rounded-full mb-6">
+                <i data-lucide="file-x" class="w-16 h-16 text-slate-500"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">لا توجد فواتير مؤرشفة حالياً</h2>
+            <p class="text-slate-400">لم يتم إجراء أي عمليات شراء أو استخراج فواتير حتى الآن.</p>
+        </div>
+    }
+    else {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach(var inv in Model) {
+                <div class="glass p-5 rounded-xl border border-slate-700 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 bg-purple-600 text-white text-xs px-3 py-1 rounded-bl-lg font-bold">
+                        @inv.InvoiceNumber
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2 mt-4">@inv.CarName</h3>
+                    <p class="text-sm text-slate-400">المشتري: @inv.BuyerName</p>
+                    <p class="text-sm text-slate-400">الهاتف: @inv.BuyerPhone</p>
+                    <p class="text-sm text-purple-400 font-bold mt-2">الدفع: @inv.PaymentMethod</p>
+                    <p class="text-xs text-slate-500 mt-4 text-left">@inv.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+                </div>
+            }
+        </div>
+    }
+</div>
