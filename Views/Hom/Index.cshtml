@@ -1,15 +1,11 @@
-﻿@model IEnumerable<RC.Models.Car>
-@{
-    ViewData["Title"] = "الرئيسية";
-}
+@model IEnumerable<RC.Models.Car>
+@{ ViewData["Title"] = "الرئيسية"; }
 
-<!-- تم عزل متغير C# هنا لتجنب أخطاء الـ Script -->
 <input type="hidden" id="isAuthData" value="@(User.Identity!.IsAuthenticated ? "true" : "false")" />
 
 <div class="max-w-7xl mx-auto p-4 mt-5">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        @foreach (var car in Model)
-        {
+        @foreach(var car in Model) {
             <div class="glass rounded-xl p-4 hover:scale-105 transition-all">
                 <img src="@car.ImageUrl" class="w-full h-48 object-cover rounded-lg mb-3">
                 <h3 class="text-white font-bold text-xl">@car.Brand @car.ModelName</h3>
@@ -22,20 +18,22 @@
 
 <!-- Modal الفاتورة -->
 <div id="buyModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50">
-    <div class="glass p-6 rounded-xl w-full max-w-md">
+    <div class="glass p-6 rounded-xl w-full max-w-md border border-slate-600">
         <h2 class="text-2xl text-white mb-4">إتمام الطلب</h2>
         <p id="modalCarName" class="text-purple-400 mb-4"></p>
         <form id="buyForm" onsubmit="processBuy(event)">
-            <input type="hidden" id="buyCarId">
-            <input type="text" id="buyName" placeholder="الاسم" required class="w-full mb-2 p-2 bg-slate-800 text-white rounded">
-            <input type="text" id="buyPhone" placeholder="رقم الهاتف" required class="w-full mb-2 p-2 bg-slate-800 text-white rounded">
-            <input type="text" id="buyAddress" placeholder="العنوان" required class="w-full mb-2 p-2 bg-slate-800 text-white rounded">
-            <select id="buyPayment" class="w-full mb-4 p-2 bg-slate-800 text-white rounded">
+            <!-- تم إضافة name لكل الحقول لكي يقرأها السيرفر -->
+            <input type="hidden" id="buyCarId" name="carId">
+            <input type="text" id="buyName" name="name" placeholder="الاسم" required class="w-full mb-2 p-2 bg-slate-800 text-white rounded border border-slate-600">
+            <input type="text" id="buyPhone" name="phone" placeholder="رقم الهاتف" required class="w-full mb-2 p-2 bg-slate-800 text-white rounded border border-slate-600">
+            <input type="text" id="buyAddress" name="address" placeholder="العنوان" required class="w-full mb-2 p-2 bg-slate-800 text-white rounded border border-slate-600">
+            <select id="buyPayment" name="payment" class="w-full mb-4 p-2 bg-slate-800 text-white rounded border border-slate-600">
                 <option value="Cash">كاش</option>
                 <option value="Visa">فيزا</option>
                 <option value="Bank">تطبيقات بنكية</option>
             </select>
             <button type="submit" class="btn-3d w-full py-2 text-white rounded">استخراج فاتورة</button>
+            <button type="button" onclick="document.getElementById('buyModal').style.display='none'" class="w-full mt-2 bg-slate-700 hover:bg-slate-600 text-white py-2 rounded">إلغاء</button>
         </form>
     </div>
 </div>
@@ -49,12 +47,12 @@
         <p class="mb-2" id="invBuyer"></p>
         <p class="mb-4" id="invPayment"></p>
         <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">حفظ كـ PDF</button>
+        <button onclick="document.getElementById('invoiceDisplay').style.display='none'; location.reload();" class="bg-gray-300 text-black px-4 py-2 rounded mt-2">إغلاق</button>
     </div>
 </div>
 
 @section Scripts {
     <script>
-        // استخدام ?.getAttribute يمنع خطأ TypeScript تماماً
         var isAuth = document.getElementById('isAuthData')?.getAttribute('value') === 'true';
     </script>
     <script src="~/js/home.js"></script>
