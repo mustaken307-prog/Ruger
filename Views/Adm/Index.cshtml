@@ -1,15 +1,23 @@
-﻿@model IEnumerable<RC.Models.AppUser>
-@{
+@model IEnumerable<RC.Models.AppUser>
+@{ 
     ViewData["Title"] = "لوحة الزعيم";
-    // حل مشكلة الـ Null للفواتير
     var recentInvoices = ViewBag.RecentInvoices as List<RC.Models.Invoice> ?? new List<RC.Models.Invoice>();
 }
 
 <div class="max-w-7xl mx-auto p-4 relative">
+    
+    <!-- رسالة النجاح بعد الحفظ -->
+    @if(TempData["SuccessMessage"] != null) {
+        <div class="bg-green-900/50 border border-green-500 text-green-200 p-3 rounded-lg mb-4 text-center animate-pulse">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
     <!-- الهيدر -->
     <div class="flex justify-between items-center mb-8">
         <h1 class="text-3xl md:text-4xl font-tech fire-text">Welcome back boss RUGER</h1>
         
+        <!-- زر الثلاث نقاط -->
         <div class="relative">
             <button onclick="toggleMenu()" class="p-2 bg-slate-800 rounded-full hover:bg-slate-700 transition border border-slate-600 shadow-[0_0_10px_rgba(168,85,247,0.3)]">
                 <i data-lucide="more-vertical" class="w-8 h-8 text-white"></i>
@@ -43,31 +51,36 @@
         </div>
     </div>
 
-    <!-- جدول الشركات -->
-    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="list" class="w-6 h-6 text-purple-400"></i> قائمة الشركات</h2>
+    <!-- جدول الشركات (مع الحفظ المباشر) -->
+    <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="list" class="w-6 h-6 text-purple-400"></i> إدارة الشركات والمساحات</h2>
     <div class="glass rounded-xl border border-slate-700 overflow-x-auto mb-10">
-        <table class="w-full text-right min-w-[600px]">
+        <table class="w-full text-right min-w-[700px]">
             <thead class="bg-slate-800/80 text-slate-300">
                 <tr>
                     <th class="p-4">الشركة</th>
                     <th class="p-4">البريد الإلكتروني</th>
                     <th class="p-4">رقم الهاتف</th>
-                    <th class="p-4">السيارات</th>
-                    <th class="p-4 text-center">إجراءات</th>
+                    <th class="p-4 text-center">المساحة (سيارات)</th>
+                    <th class="p-4 text-center">إجراء</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-700">
-                @foreach (var comp in Model)
-                {
+                @foreach(var comp in Model) {
                     <tr class="hover:bg-slate-800/50 transition-colors">
                         <td class="p-4 text-white font-bold">@comp.FullName</td>
                         <td class="p-4 text-slate-400">@comp.Email</td>
                         <td class="p-4 text-slate-400">@comp.PhoneNumber</td>
-                        <td class="p-4"><span class="bg-purple-900/50 text-purple-400 px-2 py-1 rounded text-sm">@comp.CarQuota سيارات</span></td>
                         <td class="p-4 text-center">
-                            <a asp-action="Details" asp-route-id="@comp.Id" onclick="showLoader()" class="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded transition-colors text-sm">
-                                <i data-lucide="eye" class="w-4 h-4"></i> عرض
-                            </a>
+                            <!-- الحفظ المباشر بدون صفحة أخرى -->
+                            <form asp-action="UpdateQuota" method="post" class="flex items-center justify-center gap-2">
+                                <input type="hidden" name="id" value="@comp.Id" />
+                                <input type="number" name="quota" value="@comp.CarQuota" min="0" max="20" class="w-16 bg-slate-900 border border-slate-600 text-white text-center rounded p-1 font-bold focus:border-purple-500 outline-none" />
+                        </td>
+                        <td class="p-4 text-center">
+                                <button type="submit" onclick="showLoader()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-1.5 rounded-lg font-bold transition-all shadow-[0_0_10px_rgba(168,85,247,0.4)] flex items-center gap-1 mx-auto">
+                                    <i data-lucide="save" class="w-4 h-4"></i> حفظ
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 }
@@ -95,8 +108,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-700">
-                @foreach (var inv in recentInvoices)
-                {
+                @foreach(var inv in recentInvoices) {
                     <tr class="hover:bg-slate-800/50 transition-colors">
                         <td class="p-4 text-green-400 font-mono text-sm">@inv.InvoiceNumber</td>
                         <td class="p-4 text-white">@inv.CarName</td>
@@ -104,8 +116,7 @@
                         <td class="p-4 text-slate-500 text-sm">@inv.CreatedAt.ToString("yyyy-MM-dd")</td>
                     </tr>
                 }
-                @if (recentInvoices.Count == 0)
-                {
+                @if(recentInvoices.Count == 0) {
                     <tr><td colspan="4" class="p-6 text-center text-slate-500">لا توجد فواتير حديثة.</td></tr>
                 }
             </tbody>
@@ -115,4 +126,15 @@
 
 @section Scripts {
     <script src="~/js/admin.js"></script>
+    <script>
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('hidden');
+        }
+        document.addEventListener('click', function(event) {
+            var menu = document.getElementById('sideMenu');
+            if (event.target && !event.target.closest('button') && menu && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
+        });
+    </script>
 }
