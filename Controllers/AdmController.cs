@@ -11,6 +11,7 @@ namespace RC.Controllers
         private readonly DbS _db;
         public AdmController(DbS db) { _db = db; }
 
+        // 1) لوحة التحكم الرئيسية (عرض الشركات والإحصائيات)
         public async Task<IActionResult> Index()
         {
             var companies = await _db.GetAllCompanies();
@@ -26,7 +27,7 @@ namespace RC.Controllers
             return View(companies);
         }
 
-        // إصلاح المشكلة الثالثة: تحديد الملف الصحيح الذي قمنا بتسميته ViewDetails
+        // 2) صفحة تفاصيل الشركة (المعروضات والمراسلة)
         [HttpGet]
         public async Task<IActionResult> Details(string id)
         {
@@ -38,10 +39,11 @@ namespace RC.Controllers
             var cars = await _db.GetCarsByOwner(id);
             ViewBag.Cars = cars;
             
-            // تم توجيهه للملف ViewDetails الذي أنشأته أنت سابقاً
-            return View("ViewDetails", company); 
+            // توجيه لملف Details.cshtml الموجود في مجلد Adm
+            return View("Details", company); 
         }
 
+        // 3) تحديث بيانات الشركة (التحذير فقط عند تقليص المساحة)
         [HttpPost]
         public async Task<IActionResult> UpdateCompany(string id, string phone, int quota)
         {
@@ -50,13 +52,14 @@ namespace RC.Controllers
             {
                 user.PhoneNumber = phone;
                 
+                // التحذير يعمل فقط إذا كانت المساحة الجديدة أقل من القديمة
                 if (quota < user.CarQuota) 
                 {
-                    user.WarningDeadline = DateTime.UtcNow.AddHours(2); // التحذير
+                    user.WarningDeadline = DateTime.UtcNow.AddHours(2);
                 }
                 else if (quota >= user.CarQuota)
                 {
-                    user.WarningDeadline = null; 
+                    user.WarningDeadline = null; // إزالة التحذير إذا زادت المساحة
                 }
 
                 user.CarQuota = quota;
@@ -65,6 +68,7 @@ namespace RC.Controllers
             return RedirectToAction("Details", new { id = id });
         }
 
+        // 4) إرسال رسالة للشركة
         [HttpPost]
         public async Task<IActionResult> SendMessage(string id, string message)
         {
@@ -72,12 +76,13 @@ namespace RC.Controllers
             if (user != null && !string.IsNullOrEmpty(message))
             {
                 user.AdminMessage = message;
-                user.MessageExpiry = DateTime.UtcNow.AddHours(48);
+                user.MessageExpiry = DateTime.UtcNow.AddHours(48); // الرسالة تظهر لمدة 48 ساعة
                 await _db.UpdateUser(user);
             }
             return RedirectToAction("Details", new { id = id });
         }
 
+        // 5) حفظ تعديلات السيارة من لوحة الأدمن
         [HttpPost]
         public async Task<IActionResult> UpdateCar(string id, string brand, string modelName, decimal price, string description, string companyId)
         {
@@ -93,6 +98,7 @@ namespace RC.Controllers
             return RedirectToAction("Details", new { id = companyId });
         }
         
+        // 6) حذف سيارة من لوحة الأدمن
         [HttpPost]
         public async Task<IActionResult> DeleteCar(string id, string companyId)
         {
@@ -100,7 +106,7 @@ namespace RC.Controllers
             return RedirectToAction("Details", new { id = companyId });
         }
 
-        // إصلاح المشكلة الثانية: صفحة الأرشيف
+        // 7) صفحة الأرشيف (جميع الفواتير)
         [HttpGet]
         public async Task<IActionResult> Archive()
         {
@@ -108,6 +114,7 @@ namespace RC.Controllers
             return View(invoices);
         }
 
+        // 8) البحث عن فاتورة برقمها
         [HttpGet]
         public async Task<IActionResult> SearchInvoice(string number)
         {
